@@ -1013,7 +1013,7 @@ const esri='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const satOpt={maxZoom:21,maxNativeZoom:19,attribution:'Uydu © Esri, Maxar, Earthstar Geographics'};
 const lblOpt={maxZoom:21,maxNativeZoom:19,pane:'labels'};
 const bases={
- 'Sade harita':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:21,maxNativeZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap katkıcıları © CARTO'}),
+ 'Sade harita':L.tileLayer(esri+'World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:21,maxNativeZoom:19,attribution:'Harita © Esri, HERE, Garmin, OpenStreetMap katkıcıları'}),
  'Uydu + yer adları':L.layerGroup([L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',satOpt),L.tileLayer(esri+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',lblOpt),L.tileLayer(esri+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',lblOpt)]),
  'Uydu':L.tileLayer(esri+'World_Imagery/MapServer/tile/{z}/{y}/{x}',satOpt),
  'Sokak haritası':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:21,maxNativeZoom:19,attribution:'© OpenStreetMap katkıcıları'}),
