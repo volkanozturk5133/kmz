@@ -332,22 +332,35 @@ $('#notif').onclick=async()=>{
   notifLabel();
 };
 
+function localDb(){
+  const K='mutfakVeri';let d;try{d=JSON.parse(localStorage.getItem(K))}catch{}d=d||{items:{},buys:{}};
+  const subs={items:[],buys:[]},save=()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch{status('Bu cihazda kaydedilemedi.')}};
+  const emit=c=>{const docs=Object.entries(d[c]).map(([id,v])=>({id,data:()=>v}));subs[c].forEach(f=>f({docs,empty:!docs.length,metadata:{fromCache:false}}))};
+  const ch=c=>{save();emit(c)};
+  return{collection:c=>({onSnapshot:f=>{subs[c].push(f);setTimeout(()=>emit(c));return()=>{}},add:async v=>{d[c]['b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]=v;ch(c)}}),
+    doc:p=>{const[c,id]=p.split('/');return{set:async v=>{d[c][id]=v;ch(c)},update:async v=>{d[c][id]={...d[c][id],...v};ch(c)},delete:async()=>{delete d[c][id];ch(c)}}}};
+}
+$('#seedBtn').onclick=async()=>{if(!need())return;$('#seedBtn').disabled=true;let n=0;const w=[];
+  SEED.forEach(([c,arr])=>arr.forEach(([name,unit,qty,min,step])=>{n++;w.push(db.doc('items/i'+String(n).padStart(2,'0')).set({name,cat:c,unit,qty,min,price:0,step}))}));
+  try{await Promise.all(w)}catch{status('Liste yüklenemedi.');$('#seedBtn').disabled=false}};
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 render();
 (()=>{
   const cfg=window.FIREBASE_CONFIG;
+    if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('BURAYA')){
+    db=localDb();status('Bu cihazda kayıtlı · eşinle ortak kullanım için Firebase kurulumu gerekli');
+    $('#who').hidden=false;$('#logout').hidden=true;$('#whoT').textContent='Yerel mod: veriler sadece bu cihazda';notifLabel();
+    db.collection('items').onSnapshot(s=>{items=s.docs.map(x=>({id:x.id,...x.data()}));$('#seed').hidden=!s.empty;checkKrit();render()});
+    db.collection('buys').onSnapshot(s=>{buys=s.docs.map(x=>({id:x.id,...x.data()}));render()});
+    return}
   if(typeof firebase==='undefined'){status('Bağlantı kurulamadı, sayfayı yenile.');return}
-  if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('BURAYA')){status('Kurulum bekleniyor');gate('Kurulum gerekli','firebase-config.js dosyasına Firebase proje ayarlarını eklemen gerekiyor (README’de adım adım anlatılıyor).',false);return}
   firebase.initializeApp(cfg);
   const auth=firebase.auth(),fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch{}
   let unsub=[];
   $('#login').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(e&&/popup/.test(e.code||''))auth.signInWithRedirect(p);else status('Giriş yapılamadı.')})};
   $('#logout').onclick=()=>auth.signOut();
-  $('#seedBtn').onclick=async()=>{if(!need())return;$('#seedBtn').disabled=true;
-    const b=fs.batch();let n=0;
-    SEED.forEach(([c,arr])=>arr.forEach(([name,unit,qty,min,step])=>{n++;b.set(fs.doc('items/i'+String(n).padStart(2,'0')),{name,cat:c,unit,qty,min,price:0,step})}));
-    try{await b.commit()}catch{status('Liste yüklenemedi.');$('#seedBtn').disabled=false}};
+
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];items=[];buys=[];seen=null;render();
     $('#who').hidden=!u;$('#seed').hidden=true;

@@ -9,6 +9,8 @@ Eşinizle birlikte kullanabileceğiniz mutfak stok ve harcama takibi.
 - Harcamalar sekmesinde aylık toplam, önceki aya göre fark ve kategori dağılımı.
 - "Bildirimleri aç" ile bir ürün kritik seviyeye düştüğünde telefona bildirim gelir (uygulama açıkken; örneğin eşiniz bir ürünü azalttığında sizin ekranınızda da bildirim çıkar).
 
+Kurulum yapılmadan da açılır: o zaman veriler yalnızca o cihazda tutulur (yerel mod). Eşinizle ortak kullanmak için aşağıdaki Firebase kurulumunu yapın.
+
 ## Kurulum (bir kez, ~10 dakika)
 
 1. https://console.firebase.google.com adresinde **Proje ekle** → isim verin (ör. `mutfak`). Google Analytics gerekmez.
