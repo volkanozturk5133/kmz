@@ -364,11 +364,11 @@ render();
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];items=[];buys=[];seen=null;render();
     $('#who').hidden=!u;$('#seed').hidden=true;
-    if(!u){db=null;status('Giriş yapılmadı');gate('Giriş yap','Listeyi görmek ve düzenlemek için Google hesabınla giriş yap.',true);return}
-    $('#gate').hidden=true;$('#whoT').textContent=u.email||'';notifLabel();
+    if(!u){db=null;status('Bağlanıyor…');auth.signInAnonymously().catch(()=>{status('Bağlanamadı');gate('Bağlantı kurulamadı','İnternet bağlantını kontrol edip sayfayı yenile.',false)});return}
+    $('#gate').hidden=true;$('#logout').hidden=true;$('#whoT').textContent='Ortak liste';notifLabel();
     db=fs;canWrite=true;
     let t=setTimeout(()=>status('Verilere şu an ulaşılamıyor, birazdan tekrar bak.'),10000);
-    const denied=()=>{clearTimeout(t);db=null;status('Erişim yok');gate('Bu hesabın izni yok',(u.email||'Bu hesap')+' listeye ekli değil. Firestore kurallarına e-posta adresini ekle.',false)};
+    const denied=()=>{clearTimeout(t);db=null;status('Erişim yok');gate('Erişim yok','Veritabanı erişimi reddedildi. Firestore kurallarını kontrol et.',false)};
     unsub.push(fs.collection('items').onSnapshot({includeMetadataChanges:true},s=>{
       items=s.docs.map(d=>({id:d.id,...d.data()}));
       if(!s.metadata.fromCache){clearTimeout(t);status('Güncel · değişiklikler eşinle anında paylaşılır');$('#seed').hidden=!s.empty}
